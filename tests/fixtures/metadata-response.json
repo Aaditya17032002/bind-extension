@@ -1,0 +1,58 @@
+{
+  "LogicalName": "contact",
+  "SchemaName": "Contact",
+  "LogicalCollectionName": "contacts",
+  "DisplayName": {
+    "UserLocalizedLabel": {
+      "Label": "Contact"
+    }
+  },
+  "PrimaryIdAttribute": "contactid",
+  "PrimaryNameAttribute": "fullname",
+  "IsCustomEntity": false,
+  "IsActivity": false,
+  "IsIntersect": false,
+  "Attributes": [
+    {
+      "LogicalName": "contactid",
+      "SchemaName": "ContactId",
+      "AttributeType": "Uniqueidentifier",
+      "DisplayName": {
+        "UserLocalizedLabel": {
+          "Label": "Contact Identifier"
+        }
+      },
+      "RequiredLevel": {
+        "Value": "SystemRequired"
+      },
+      "IsValidForCreate": false,
+      "IsValidForUpdate": false,
+      "IsValidForRead": true
+    },
+    {
+      "LogicalName": "firstname",
+      "SchemaName": "FirstName",
+      "AttributeType": "String",
+      "DisplayName": {
+        "UserLocalizedLabel": {
+          "Label": "First Name"
+        }
+      },
+      "RequiredLevel": {
+        "Value": "None"
+      },
+      "IsValidForCreate": true,
+      "IsValidForUpdate": true,
+      "IsValidForRead": true
+    }
+  ],
+  "ManyToOneRelationships": [
+    {
+      "SchemaName": "contact_customer_accounts",
+      "ReferencingAttribute": "parentcustomerid",
+      "ReferencedEntity": "account",
+      "ReferencedEntityNavigationPropertyName": "parentcustomerid_account",
+      "ReferencingEntityNavigationPropertyName": "contact_customer_accounts"
+    }
+  ]
+}

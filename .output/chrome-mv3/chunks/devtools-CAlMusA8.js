@@ -1,0 +1,1 @@
+import"./_virtual_wxt-html-plugins-Dezn_h7o.js";chrome.devtools.panels.create(`Power Platform`,`icon/32.png`,`panel.html`,e=>{console.log(`[Power Platform DevTools] Panel created`)});

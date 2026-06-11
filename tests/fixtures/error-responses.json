@@ -1,0 +1,19 @@
+{
+  "objectDoesNotExist": {
+    "error": {
+      "code": "0x80040217",
+      "message": "The record with key 'contactid = 12345678-1234-1234-1234-1234567890ab' does not exist."
+    }
+  },
+  "missingTablePermission": {
+    "error": {
+      "code": "0x80048d19",
+      "message": "The user does not have read permissions for the entity 'account'."
+    }
+  },
+  "powerPagesError": {
+    "ErrorCode": -2147016655,
+    "Message": "Table permission check failed for entity contact"
+  },
+  "rawStringError": "An unexpected error occurred."
+}
