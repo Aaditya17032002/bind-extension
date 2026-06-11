@@ -9,8 +9,12 @@ import { sendToBackground } from '@/lib/messaging/bridge';
 interface MetadataState {
   tables: TableSummary[];
   tableDetails: Record<string, TableDetail>;
+  solutions: { solutionid: string; uniquename: string; friendlyname: string }[];
+  selectedSolution: string;
+  selectedSolutionTableIds: Set<string> | null;
   isLoading: boolean;
   isLoadingDetail: boolean;
+  isLoadingSolutions: boolean;
   error: string | null;
   lastFetchedAt: number | null;
   cacheAgeMs: number | null;
@@ -18,6 +22,8 @@ interface MetadataState {
   // Actions
   loadTables: (environmentUrl: string, forceRefresh?: boolean) => Promise<void>;
   loadTableDetail: (environmentUrl: string, tableName: string, forceRefresh?: boolean) => Promise<void>;
+  loadSolutions: (environmentUrl: string) => Promise<void>;
+  setSelectedSolution: (environmentUrl: string, solutionId: string) => Promise<void>;
   getNavigationProperty: (tableName: string, lookupAttr: string) => string | null;
   getLookupTargets: (tableName: string, lookupAttr: string) => string[];
   setError: (error: string | null) => void;
@@ -27,8 +33,12 @@ interface MetadataState {
 export const useMetadataStore = create<MetadataState>((set, get) => ({
   tables: [],
   tableDetails: {},
+  solutions: [],
+  selectedSolution: 'all',
+  selectedSolutionTableIds: null,
   isLoading: false,
   isLoadingDetail: false,
+  isLoadingSolutions: false,
   error: null,
   lastFetchedAt: null,
   cacheAgeMs: null,
@@ -100,6 +110,70 @@ export const useMetadataStore = create<MetadataState>((set, get) => ({
     return lookup?.targets ?? [];
   },
 
+  loadSolutions: async (environmentUrl) => {
+    set({ isLoadingSolutions: true, error: null });
+    try {
+      const response = await sendToBackground<{ solutionid: string; uniquename: string; friendlyname: string }[]>({
+        type: 'FETCH_SOLUTIONS',
+        payload: { environmentUrl },
+      });
+
+      if (response.success && response.data) {
+        set({
+          solutions: response.data,
+          isLoadingSolutions: false,
+        });
+      } else {
+        set({ isLoadingSolutions: false, error: response.error ?? 'Failed to load solutions' });
+      }
+    } catch (err) {
+      set({
+        isLoadingSolutions: false,
+        error: err instanceof Error ? err.message : 'Failed to load solutions',
+      });
+    }
+  },
+
+  setSelectedSolution: async (environmentUrl, solutionId) => {
+    if (solutionId === 'all') {
+      set({ selectedSolution: 'all', selectedSolutionTableIds: null });
+      return;
+    }
+
+    set({ selectedSolution: solutionId, isLoadingSolutions: true });
+    try {
+      const response = await sendToBackground<string[]>({
+        type: 'FETCH_SOLUTION_COMPONENTS',
+        payload: { environmentUrl, solutionId },
+      });
+
+      if (response.success && response.data) {
+        set({
+          selectedSolutionTableIds: new Set(response.data),
+          isLoadingSolutions: false,
+        });
+      } else {
+        set({ isLoadingSolutions: false, error: response.error ?? 'Failed to load solution components' });
+      }
+    } catch (err) {
+      set({
+        isLoadingSolutions: false,
+        error: err instanceof Error ? err.message : 'Failed to load solution components',
+      });
+    }
+  },
+
   setError: (error) => set({ error }),
-  reset: () => set({ tables: [], tableDetails: {}, isLoading: false, error: null, lastFetchedAt: null }),
+  reset: () => set({
+    tables: [],
+    tableDetails: {},
+    solutions: [],
+    selectedSolution: 'all',
+    selectedSolutionTableIds: null,
+    isLoading: false,
+    isLoadingDetail: false,
+    isLoadingSolutions: false,
+    error: null,
+    lastFetchedAt: null
+  }),
 }));

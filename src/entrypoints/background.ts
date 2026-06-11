@@ -131,6 +131,36 @@ export default defineBackground(() => {
         return true;
       }
 
+      case 'FETCH_SOLUTIONS': {
+        const { environmentUrl } = message.payload;
+        const client = getDataverseClient(environmentUrl);
+        client.fetchSolutions()
+          .then(result => {
+            if (result.success && result.data) {
+              sendResponse({ success: true, data: result.data });
+            } else {
+              sendResponse({ success: false, error: result.error?.message || 'Failed to fetch solutions' });
+            }
+          })
+          .catch(err => sendResponse({ success: false, error: err.message }));
+        return true;
+      }
+
+      case 'FETCH_SOLUTION_COMPONENTS': {
+        const { environmentUrl, solutionId } = message.payload;
+        const client = getDataverseClient(environmentUrl);
+        client.fetchSolutionComponentObjectIds(solutionId)
+          .then(result => {
+            if (result.success && result.data) {
+              sendResponse({ success: true, data: result.data });
+            } else {
+              sendResponse({ success: false, error: result.error?.message || 'Failed to fetch solution components' });
+            }
+          })
+          .catch(err => sendResponse({ success: false, error: err.message }));
+        return true;
+      }
+
       case 'GET_SURFACE_INFO': {
         const tabId = message.payload.tabId;
         const surface = tabSurfaces.get(tabId);

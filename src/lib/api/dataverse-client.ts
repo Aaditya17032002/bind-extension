@@ -157,6 +157,30 @@ export class DataverseClient {
     return result as unknown as ApiResult<RecordData[]>;
   }
 
+  async fetchSolutions(): Promise<ApiResult<{ solutionid: string; uniquename: string; friendlyname: string }[]>> {
+    const url = `${this.baseUrl}/solutions?$select=uniquename,friendlyname,solutionid&$filter=isvisible eq true&$orderby=friendlyname`;
+    const result = await this.request<{ value: { solutionid: string; uniquename: string; friendlyname: string }[] }>('GET', url);
+    if (result.success && result.data) {
+      return {
+        ...result,
+        data: result.data.value,
+      };
+    }
+    return result as unknown as ApiResult<{ solutionid: string; uniquename: string; friendlyname: string }[]>;
+  }
+
+  async fetchSolutionComponentObjectIds(solutionId: string): Promise<ApiResult<string[]>> {
+    const url = `${this.baseUrl}/solutioncomponents?$filter=_solutionid_value eq ${solutionId} and componenttype eq 1&$select=objectid`;
+    const result = await this.request<{ value: { objectid: string }[] }>('GET', url);
+    if (result.success && result.data) {
+      return {
+        ...result,
+        data: result.data.value.map(c => c.objectid),
+      };
+    }
+    return result as unknown as ApiResult<string[]>;
+  }
+
   // ── Core Request ──
 
   private async request<T>(
@@ -271,6 +295,7 @@ interface RawEntityDef {
   IsCustomEntity: boolean;
   IsActivity: boolean;
   IsIntersect: boolean;
+  MetadataId: string;
 }
 
 interface RawEntityDefWithAttrs extends RawEntityDef {
@@ -334,6 +359,7 @@ function mapTableSummary(raw: RawEntityDef): TableSummary {
     isCustomEntity: raw.IsCustomEntity,
     isActivity: raw.IsActivity,
     isIntersect: raw.IsIntersect,
+    metadataId: raw.MetadataId,
   };
 }
 

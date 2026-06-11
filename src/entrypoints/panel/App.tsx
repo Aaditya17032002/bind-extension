@@ -9,7 +9,7 @@ import type { SurfaceInfo, CsrfTokenInfo } from '@/lib/api/types';
 
 export default function App() {
   const { setSurface, setEnvironment, setPortalUrl, setUserId, setCsrfToken, setConnected } = useSurfaceStore();
-  const { loadTables } = useMetadataStore();
+  const { loadTables, loadSolutions } = useMetadataStore();
   const { loadFromPreferences } = useUiStore();
 
   useEffect(() => {
@@ -33,6 +33,7 @@ export default function App() {
           setConnected(true);
           // Load metadata
           loadTables(info.environmentUrl);
+          loadSolutions(info.environmentUrl);
         }
         if (info.portalUrl) setPortalUrl(info.portalUrl);
         if (info.userId) setUserId(info.userId);
@@ -58,6 +59,7 @@ export default function App() {
           setEnvironment(info.environmentUrl, info.environmentName ?? undefined);
           setConnected(true);
           loadTables(info.environmentUrl);
+          loadSolutions(info.environmentUrl);
         }
       }
       if (message.type === 'CSRF_TOKEN') {

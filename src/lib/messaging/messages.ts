@@ -25,6 +25,8 @@ export type ExtensionMessage =
   | SearchRecordsMessage
   | GetInterceptedRequestsMessage
   | ClearInterceptedRequestsMessage
+  | FetchSolutionsMessage
+  | FetchSolutionComponentsMessage
   // Background → Panel (responses via sendResponse or broadcast)
   | InterceptedRequestAddedMessage
   ;
@@ -202,3 +204,21 @@ export type SurfaceInfoResponse = MessageResponse<SurfaceInfo>;
 export type CsrfResponse = MessageResponse<CsrfTokenInfo>;
 export type SearchResponse = MessageResponse<RecordData[]>;
 export type InterceptedRequestsResponse = MessageResponse<InterceptedRequest[]>;
+
+export interface FetchSolutionsMessage {
+  type: 'FETCH_SOLUTIONS';
+  payload: {
+    environmentUrl: string;
+  };
+}
+
+export interface FetchSolutionComponentsMessage {
+  type: 'FETCH_SOLUTION_COMPONENTS';
+  payload: {
+    environmentUrl: string;
+    solutionId: string;
+  };
+}
+
+export type SolutionsResponse = MessageResponse<{ solutionid: string; uniquename: string; friendlyname: string }[]>;
+export type SolutionComponentsResponse = MessageResponse<string[]>;

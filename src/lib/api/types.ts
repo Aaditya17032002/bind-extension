@@ -54,6 +54,7 @@ export interface TableSummary {
   isCustomEntity: boolean;
   isActivity: boolean;
   isIntersect: boolean;
+  metadataId: string;
 }
 
 export interface TableDetail extends TableSummary {

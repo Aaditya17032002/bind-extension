@@ -76,6 +76,7 @@ export const TABLE_LIST_SELECT = [
   'IsCustomEntity',
   'IsActivity',
   'IsIntersect',
+  'MetadataId',
 ].join(',');
 
 /** Attribute metadata fields to select */

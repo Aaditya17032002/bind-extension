@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useMetadataStore } from '@/stores/metadata-store';
 import { useRecordStore } from '@/stores/record-store';
 import { useRequestStore } from '@/stores/request-store';
+import { useSurfaceStore } from '@/stores/surface-store';
 import { Input } from '@/components/ui/Input';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -10,18 +11,34 @@ import { Search, Table2, Clock, Database } from 'lucide-react';
 export function Navigator() {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeSection, setActiveSection] = useState<'tables' | 'history'>('tables');
-  const { tables, isLoading } = useMetadataStore();
+  const { 
+    tables, 
+    isLoading,
+    solutions,
+    selectedSolution,
+    selectedSolutionTableIds,
+    isLoadingSolutions,
+    setSelectedSolution
+  } = useMetadataStore();
   const { setSelectedTable, setActiveTab, selectedTable } = useRecordStore();
   const { history } = useRequestStore();
+  const { environmentUrl } = useSurfaceStore();
 
   const filteredTables = useMemo(() => {
-    if (!searchTerm) return tables;
+    // 1. Filter by solution components if active
+    let list = tables;
+    if (selectedSolution !== 'all' && selectedSolutionTableIds) {
+      list = tables.filter(t => selectedSolutionTableIds.has(t.metadataId));
+    }
+
+    // 2. Filter by search term
+    if (!searchTerm) return list;
     const lower = searchTerm.toLowerCase();
-    return tables.filter(t =>
+    return list.filter(t =>
       t.displayName.toLowerCase().includes(lower) ||
       t.logicalName.toLowerCase().includes(lower)
     );
-  }, [tables, searchTerm]);
+  }, [tables, searchTerm, selectedSolution, selectedSolutionTableIds]);
 
   const customTables = filteredTables.filter(t => t.isCustomEntity);
   const systemTables = filteredTables.filter(t => !t.isCustomEntity);
@@ -98,7 +115,7 @@ export function Navigator() {
       {activeSection === 'tables' && (
         <>
           {/* Search */}
-          <div style={{ padding: '8px' }}>
+          <div style={{ padding: '8px 8px 4px 8px' }}>
             <Input
               placeholder="Search tables..."
               value={searchTerm}
@@ -106,6 +123,42 @@ export function Navigator() {
               icon={<Search size={12} />}
             />
           </div>
+
+          {/* Solution Selector Dropdown */}
+          {solutions.length > 0 && (
+            <div style={{ padding: '0 8px 8px 8px', display: 'flex', flexDirection: 'column', gap: '3px' }}>
+              <label style={{ fontSize: '9px', color: 'var(--text-tertiary)', textTransform: 'uppercase', fontWeight: 600, letterSpacing: '0.3px' }}>
+                Solution Filter
+              </label>
+              <select
+                value={selectedSolution}
+                onChange={(e) => {
+                  if (environmentUrl) {
+                    setSelectedSolution(environmentUrl, e.target.value);
+                  }
+                }}
+                disabled={isLoadingSolutions}
+                style={{
+                  width: '100%',
+                  padding: '4px 8px',
+                  background: 'var(--bg-inset)',
+                  border: '1px solid var(--border-default)',
+                  borderRadius: 'var(--radius-md)',
+                  color: 'var(--text-primary)',
+                  fontFamily: 'var(--font-sans)',
+                  fontSize: 'var(--text-xs)',
+                  outline: 'none',
+                }}
+              >
+                <option value="all">-- All Tables --</option>
+                {solutions.map(s => (
+                  <option key={s.solutionid} value={s.solutionid}>
+                    {s.friendlyname}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Table List */}
           <div style={{ flex: 1, overflow: 'auto', padding: '0 4px' }}>
