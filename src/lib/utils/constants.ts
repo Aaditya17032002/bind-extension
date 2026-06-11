@@ -89,13 +89,6 @@ export const ATTRIBUTE_SELECT = [
   'IsValidForCreate',
   'IsValidForUpdate',
   'IsValidForRead',
-  'MaxLength',
-  'MinValue',
-  'MaxValue',
-  'Precision',
-  'Format',
-  'FormatName',
-  'ImeMode',
   'Description',
 ].join(',');
 

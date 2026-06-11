@@ -3,7 +3,7 @@ import { Shell } from '@/components/layout/Shell';
 import { useSurfaceStore } from '@/stores/surface-store';
 import { useMetadataStore } from '@/stores/metadata-store';
 import { useUiStore } from '@/stores/ui-store';
-import { sendToBackground, onMessage } from '@/lib/messaging/bridge';
+import { sendToBackground, onMessage, getInspectedTabId } from '@/lib/messaging/bridge';
 import type { ExtensionMessage } from '@/lib/messaging/messages';
 import type { SurfaceInfo, CsrfTokenInfo } from '@/lib/api/types';
 
@@ -14,11 +14,11 @@ export default function App() {
 
   useEffect(() => {
     // Load UI preferences
-    loadFromPreferences();
+    loadFromPreferences().catch(() => {});
 
     // Get surface info from the inspected tab
-    const tabId = chrome.devtools?.inspectedWindow?.tabId;
-    if (!tabId) return;
+    const tabId = getInspectedTabId();
+    if (tabId < 0) return;
 
     // Query the background for surface info
     sendToBackground<SurfaceInfo>({
@@ -38,7 +38,7 @@ export default function App() {
         if (info.portalUrl) setPortalUrl(info.portalUrl);
         if (info.userId) setUserId(info.userId);
       }
-    });
+    }).catch(() => {});
 
     // Also query for CSRF token
     sendToBackground<CsrfTokenInfo>({
@@ -48,7 +48,7 @@ export default function App() {
       if (response.success && response.data) {
         setCsrfToken(response.data);
       }
-    });
+    }).catch(() => {});
 
     // Listen for surface/CSRF updates from the background
     const handleMessage = (message: ExtensionMessage) => {

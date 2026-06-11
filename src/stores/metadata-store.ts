@@ -69,7 +69,7 @@ export const useMetadataStore = create<MetadataState>((set, get) => ({
   },
 
   loadTableDetail: async (environmentUrl, tableName, forceRefresh = false) => {
-    set({ isLoadingDetail: true });
+    set({ isLoadingDetail: true, error: null });
     try {
       const response = await sendToBackground<TableDetail>({
         type: 'FETCH_TABLE_METADATA',
@@ -98,7 +98,7 @@ export const useMetadataStore = create<MetadataState>((set, get) => ({
     const rel = detail.relationships.find(
       r => r.referencingAttribute.toLowerCase() === lookupAttr.toLowerCase()
     );
-    return rel?.referencedEntityNavigationPropertyName ?? null;
+    return rel?.referencingEntityNavigationPropertyName ?? null;
   },
 
   getLookupTargets: (tableName, lookupAttr) => {

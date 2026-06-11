@@ -64,7 +64,7 @@ function buildQueryString(options?: QueryOptions): string {
  * Build the @odata.bind URL for a lookup field.
  * This is the #1 source of Power Pages Web API errors.
  *
- * @param navigationPropertyName - The ReferencedEntityNavigationPropertyName
+ * @param navigationPropertyName - The ReferencingEntityNavigationPropertyName
  *   (NOT the schema name, NOT the attribute logical name)
  * @param targetCollectionName - The LogicalCollectionName of the target table
  * @param targetRecordId - The GUID of the target record

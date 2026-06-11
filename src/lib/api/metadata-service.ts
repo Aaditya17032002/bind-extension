@@ -79,7 +79,7 @@ export class MetadataService {
     const rel = detail.relationships.find(
       r => r.referencingAttribute.toLowerCase() === lookupAttributeName.toLowerCase()
     );
-    return rel?.referencedEntityNavigationPropertyName ?? null;
+    return rel?.referencingEntityNavigationPropertyName ?? null;
   }
 
   /**

@@ -116,7 +116,13 @@ export default defineBackground(() => {
         const { environmentUrl, collectionName, searchField, searchTerm, selectFields, top } = message.payload;
         const client = getDataverseClient(environmentUrl);
         client.searchRecords(collectionName, searchField, searchTerm, selectFields, top)
-          .then(result => sendResponse({ success: true, data: result }))
+          .then(result => {
+            if (result.success) {
+              sendResponse({ success: true, data: result.data });
+            } else {
+              sendResponse({ success: false, error: result.error?.message ?? 'Search failed' });
+            }
+          })
           .catch(err => sendResponse({ success: false, error: err.message }));
         return true;
       }

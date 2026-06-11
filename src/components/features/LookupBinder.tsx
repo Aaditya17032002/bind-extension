@@ -33,7 +33,7 @@ export function LookupBinder({
 
   // Find the relationship metadata for this lookup
   const relationship = findNavigationProperty(lookupFieldName, relationships);
-  const navPropertyName = relationship?.referencedEntityNavigationPropertyName ?? '';
+  const navPropertyName = relationship?.referencingEntityNavigationPropertyName ?? '';
 
   // Get lookup targets
   const lookupTargets = getLookupTargets(tableName, lookupFieldName);

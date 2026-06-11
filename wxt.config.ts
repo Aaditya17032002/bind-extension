@@ -1,5 +1,6 @@
 import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
+import { fileURLToPath } from 'node:url';
 
 export default defineConfig({
   srcDir: 'src',
@@ -49,10 +50,10 @@ export default defineConfig({
     plugins: [tailwindcss()],
     resolve: {
       alias: {
-        '@/lib': new URL('./src/lib', import.meta.url).pathname,
-        '@/components': new URL('./src/components', import.meta.url).pathname,
-        '@/stores': new URL('./src/stores', import.meta.url).pathname,
-        '@/assets': new URL('./src/assets', import.meta.url).pathname,
+        '@/lib': fileURLToPath(new URL('./src/lib', import.meta.url)),
+        '@/components': fileURLToPath(new URL('./src/components', import.meta.url)),
+        '@/stores': fileURLToPath(new URL('./src/stores', import.meta.url)),
+        '@/assets': fileURLToPath(new URL('./src/assets', import.meta.url)),
       },
     },
   }),

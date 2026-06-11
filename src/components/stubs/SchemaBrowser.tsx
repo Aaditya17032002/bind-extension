@@ -14,11 +14,28 @@ import {
 export function SchemaBrowser() {
   const { environmentUrl } = useSurfaceStore();
   const { selectedTable, setSelectedTable } = useRecordStore();
-  const { tables, tableDetails, loadTableDetail, isLoadingDetail, loadTables, isLoading } = useMetadataStore();
+  const { 
+    tables, 
+    tableDetails, 
+    loadTableDetail, 
+    isLoadingDetail, 
+    loadTables, 
+    isLoading, 
+    error,
+    selectedSolution,
+    selectedSolutionTableIds
+  } = useMetadataStore();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [requiredFilter, setRequiredFilter] = useState<string>('all');
+
+  const visibleTables = React.useMemo(() => {
+    if (selectedSolution !== 'all' && selectedSolutionTableIds) {
+      return tables.filter(t => selectedSolutionTableIds.has(t.metadataId));
+    }
+    return tables;
+  }, [tables, selectedSolution, selectedSolutionTableIds]);
 
   const activeTable = selectedTable || '';
   const tableDetail = activeTable ? tableDetails[activeTable] : null;
@@ -142,7 +159,7 @@ export function SchemaBrowser() {
             }}
           >
             <option value="">-- Select a Table --</option>
-            {tables.map(t => (
+            {visibleTables.map(t => (
               <option key={t.logicalName} value={t.logicalName}>
                 {t.displayName} ({t.logicalName})
               </option>
@@ -171,6 +188,24 @@ export function SchemaBrowser() {
 
       {/* Main Content Area */}
       <div style={{ flex: 1, overflow: 'auto', padding: '20px' }}>
+        {error && (
+          <div style={{
+            marginBottom: '16px',
+            padding: '12px 14px',
+            background: 'var(--error-muted)',
+            border: '1px solid var(--error)',
+            borderRadius: 'var(--radius-lg)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            color: 'var(--error-text)',
+            fontSize: 'var(--text-xs)',
+          }}>
+            <AlertCircle size={14} />
+            <span><strong>Failed to load schema:</strong> {error}</span>
+          </div>
+        )}
+
         {isLoadingDetail ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div style={{ height: '30px', background: 'var(--bg-surface)', borderRadius: '4px', animation: 'pulse-subtle 1.5s infinite' }} />

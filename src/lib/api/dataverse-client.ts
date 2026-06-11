@@ -146,11 +146,18 @@ export class DataverseClient {
     selectFields?: string[],
     top: number = 10
   ): Promise<ApiResult<RecordData[]>> {
-    let url = `${this.baseUrl}/${collectionName}?$filter=contains(${searchField},'${encodeURIComponent(searchTerm)}')&$top=${top}`;
-    if (selectFields?.length) {
-      url += `&$select=${selectFields.join(',')}`;
+    const escapedTerm = searchTerm.replace(/'/g, "''");
+    const select = selectFields?.length ? `&$select=${selectFields.join(',')}` : '';
+
+    // Exact match first (faster and avoids partial-name ambiguity)
+    let url = `${this.baseUrl}/${collectionName}?$filter=${searchField} eq '${escapedTerm}'&$top=${top}${select}`;
+    let result = await this.request<{ value: RecordData[] }>('GET', url);
+    if (result.success && result.data?.value?.length) {
+      return { ...result, data: result.data.value };
     }
-    const result = await this.request<{ value: RecordData[] }>('GET', url);
+
+    url = `${this.baseUrl}/${collectionName}?$filter=contains(${searchField},'${escapedTerm}')&$top=${top}${select}`;
+    result = await this.request<{ value: RecordData[] }>('GET', url);
     if (result.success && result.data) {
       return { ...result, data: result.data.value };
     }

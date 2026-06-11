@@ -4,10 +4,9 @@
 
 import type { ExtensionMessage, MessageResponse } from './messages';
 
-/**
- * Send a message to the background service worker and await a typed response.
- */
-export async function sendToBackground<T = unknown>(
+const DEFAULT_MESSAGE_TIMEOUT_MS = 60_000;
+
+function sendToBackgroundOnce<T = unknown>(
   message: ExtensionMessage
 ): Promise<MessageResponse<T>> {
   return new Promise((resolve) => {
@@ -36,6 +35,27 @@ export async function sendToBackground<T = unknown>(
       });
     }
   });
+}
+
+/**
+ * Send a message to the background service worker and await a typed response.
+ */
+export async function sendToBackground<T = unknown>(
+  message: ExtensionMessage,
+  options?: { timeoutMs?: number }
+): Promise<MessageResponse<T>> {
+  const timeoutMs = options?.timeoutMs ?? DEFAULT_MESSAGE_TIMEOUT_MS;
+  return Promise.race([
+    sendToBackgroundOnce<T>(message),
+    new Promise<MessageResponse<T>>((resolve) => {
+      setTimeout(() => {
+        resolve({
+          success: false,
+          error: `Request timed out after ${Math.round(timeoutMs / 1000)}s (${message.type})`,
+        });
+      }, timeoutMs);
+    }),
+  ]);
 }
 
 /**
