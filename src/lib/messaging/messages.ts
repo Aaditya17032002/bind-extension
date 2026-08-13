@@ -23,6 +23,7 @@ export type ExtensionMessage =
   | GetCsrfTokenMessage
   | GetSurfaceInfoMessage
   | SearchRecordsMessage
+  | ListRecordsMessage
   | GetInterceptedRequestsMessage
   | ClearInterceptedRequestsMessage
   | FetchSolutionsMessage
@@ -145,6 +146,15 @@ export interface SearchRecordsMessage {
     searchField: string;
     searchTerm: string;
     selectFields?: string[];
+    top?: number;
+  };
+}
+
+export interface ListRecordsMessage {
+  type: 'LIST_RECORDS';
+  payload: {
+    environmentUrl: string;
+    collectionName: string;
     top?: number;
   };
 }

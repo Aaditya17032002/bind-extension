@@ -3,6 +3,7 @@ import { useMetadataStore } from '@/stores/metadata-store';
 import { useRecordStore } from '@/stores/record-store';
 import { useRequestStore } from '@/stores/request-store';
 import { useSurfaceStore } from '@/stores/surface-store';
+import { explainSchemaLoadError } from '@/lib/errors/error-decoder';
 import { Input } from '@/components/ui/Input';
 import { Badge, StatusBadge } from '@/components/ui/Badge';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -18,7 +19,8 @@ export function Navigator() {
     selectedSolution,
     selectedSolutionTableIds,
     isLoadingSolutions,
-    setSelectedSolution
+    setSelectedSolution,
+    error,
   } = useMetadataStore();
   const { setSelectedTable, setActiveTab, selectedTable } = useRecordStore();
   const { history } = useRequestStore();
@@ -169,8 +171,10 @@ export function Navigator() {
             ) : tables.length === 0 ? (
               <EmptyState
                 icon={<Database size={32} />}
-                title="No tables loaded"
-                description="Connect to a Dataverse environment to browse tables."
+                title={error ? 'Schema load failed' : 'No tables loaded'}
+                description={error
+                  ? explainSchemaLoadError(error)
+                  : 'Paste the Dataverse URL in the top bar, then sign in to that org in this browser.'}
               />
             ) : filteredTables.length === 0 ? (
               <div style={{ padding: '16px', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: 'var(--text-xs)' }}>

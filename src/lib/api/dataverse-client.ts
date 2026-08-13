@@ -139,6 +139,18 @@ export class DataverseClient {
     return this.request<void>('DELETE', url);
   }
 
+  async listRecords(
+    collectionName: string,
+    top: number = 50
+  ): Promise<ApiResult<RecordData[]>> {
+    const url = `${this.baseUrl}/${collectionName}?$top=${Math.max(1, Math.min(top, 50))}`;
+    const result = await this.request<{ value: RecordData[] }>('GET', url);
+    if (result.success && result.data) {
+      return { ...result, data: result.data.value ?? [] };
+    }
+    return result as unknown as ApiResult<RecordData[]>;
+  }
+
   async searchRecords(
     collectionName: string,
     searchField: string,

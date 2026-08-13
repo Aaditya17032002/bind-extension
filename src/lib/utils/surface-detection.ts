@@ -172,6 +172,20 @@ export function isDataverseUrl(url: string): boolean {
   }
 }
 
+/** Normalize pasted org URLs to origin, e.g. https://org.crm.dynamics.com */
+export function normalizeDataverseUrl(raw: string): string | null {
+  let value = raw.trim();
+  if (!value) return null;
+  if (!/^https?:\/\//i.test(value)) value = `https://${value}`;
+  try {
+    const url = new URL(value);
+    if (!isDataverseUrl(url.origin)) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Determine the surface type from a URL string.
  */

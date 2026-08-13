@@ -4,6 +4,8 @@ import { useSurfaceStore } from '@/stores/surface-store';
 import { useMetadataStore } from '@/stores/metadata-store';
 import { useUiStore } from '@/stores/ui-store';
 import { sendToBackground, onMessage, getInspectedTabId } from '@/lib/messaging/bridge';
+import { loadPreferences } from '@/lib/storage/preferences';
+import { normalizeDataverseUrl } from '@/lib/utils/surface-detection';
 import type { ExtensionMessage } from '@/lib/messaging/messages';
 import type { SurfaceInfo, CsrfTokenInfo } from '@/lib/api/types';
 
@@ -31,9 +33,18 @@ export default function App() {
         if (info.environmentUrl) {
           setEnvironment(info.environmentUrl, info.environmentName ?? undefined);
           setConnected(true);
-          // Load metadata
           loadTables(info.environmentUrl);
           loadSolutions(info.environmentUrl);
+        } else if (info.surface === 'power-pages') {
+          loadPreferences().then(prefs => {
+            const saved = prefs.recentEnvironments.map(normalizeDataverseUrl).find(Boolean);
+            if (!saved) return;
+            const name = new URL(saved).hostname.split('.')[0];
+            setEnvironment(saved, name);
+            setConnected(true);
+            loadTables(saved);
+            loadSolutions(saved);
+          }).catch(() => {});
         }
         if (info.portalUrl) setPortalUrl(info.portalUrl);
         if (info.userId) setUserId(info.userId);

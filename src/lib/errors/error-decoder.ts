@@ -153,3 +153,15 @@ export function getHttpStatusColor(status: number): 'success' | 'warning' | 'err
   if (status >= 400) return 'error';
   return 'pending';
 }
+
+/** User-facing hint when schema fetch fails from a Power Pages tab. */
+export function explainSchemaLoadError(message: string | null | undefined): string {
+  const text = (message ?? '').toLowerCase();
+  if (text.includes('not a member of the organization')) {
+    return 'Power Pages login is not a Dataverse session. Open the Dataverse URL in this same Chrome profile, sign in as a user who exists in that org (System Administrator / Customizer), wait until the model-driven app loads, then click Retry.';
+  }
+  if (text.includes('unauthorized') || text.includes('401') || text.includes('privilege')) {
+    return 'No Dataverse cookie for this org. Sign in at the Dataverse URL in this browser, then retry.';
+  }
+  return message || 'Failed to load tables from Dataverse.';
+}

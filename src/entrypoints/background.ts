@@ -112,6 +112,21 @@ export default defineBackground(() => {
         return true;
       }
 
+      case 'LIST_RECORDS': {
+        const { environmentUrl, collectionName, top } = message.payload;
+        const client = getDataverseClient(environmentUrl);
+        client.listRecords(collectionName, top)
+          .then(result => {
+            if (result.success) {
+              sendResponse({ success: true, data: result.data });
+            } else {
+              sendResponse({ success: false, error: result.error?.message ?? 'List failed' });
+            }
+          })
+          .catch(err => sendResponse({ success: false, error: err.message }));
+        return true;
+      }
+
       case 'SEARCH_RECORDS': {
         const { environmentUrl, collectionName, searchField, searchTerm, selectFields, top } = message.payload;
         const client = getDataverseClient(environmentUrl);
